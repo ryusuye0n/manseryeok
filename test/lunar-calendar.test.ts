@@ -300,10 +300,40 @@ describe('불확실 표시', () => {
     expect(uncertain / total).toBeLessThan(0.06)
   })
 
-  it('알려진 불확실한 달: 1998-10-20의 음력은 9월 1일이지만 새달이 자정 가까이라 하루 어긋날 수 있다', () => {
+  it('중기가 자정 1분 전이어도 그날 시작하는 달이 없으면 확실하다 (1998-10-23 상강 23:59)', () => {
+    // 달 경계가 아니라서 어느 쪽으로 어긋나도 같은 달에 속한다
     const result = solarToLunar({ year: 1998, month: 10, day: 20 })
     expect(result.date).toEqual({ year: 1998, month: 9, leap: false, day: 1 })
-    expect(result.uncertain).toBe(true)
+    expect(result.uncertain).toBe(false)
+  })
+
+  it('자정 근처의 중기가 달 경계를 넘나들면 그 앞뒤 구간(동지가 든 11월에서 다음 11월까지) 전체가 uncertain이다', () => {
+    // 2053-01-19 23:59 대한이 1월 20일에 시작하는 달의 경계에 걸려서, 대한이 앞달에 속할지 뒷달에 속할지에 따라
+    // 윤달 위치가 달라진다. 그래서 2052년 13달 전체와 2053년 1~11월(두 구간)이 모두 불확실하다.
+    for (const month of lunarMonthsOf(2052)) {
+      expect(
+        solarToLunar(month.start).uncertain,
+        `2052년 ${month.leap ? '윤' : ''}${month.month}월`,
+      ).toBe(true)
+      expect(
+        lunarToSolar({ year: 2052, month: month.month, leap: month.leap, day: 1 }).uncertain,
+      ).toBe(true)
+    }
+    const next = lunarMonthsOf(2053)
+    for (const month of next.filter((item) => item.month <= 11)) {
+      expect(solarToLunar(month.start).uncertain, `2053년 ${month.month}월`).toBe(true)
+    }
+    // 2053년 12월은 다음 구간이고 이 중기와 상관이 없다
+    expect(solarToLunar(next.find((item) => item.month === 12)?.start as SolarDate).uncertain).toBe(
+      false,
+    )
+  })
+
+  it('달 하나만 불확실한 경우도 있다 (2012년은 새달이 자정 가까이인 4월과 5월만)', () => {
+    const flagged = lunarMonthsOf(2012)
+      .filter((month) => solarToLunar(month.start).uncertain)
+      .map((month) => (month.leap ? `윤${month.month}` : String(month.month)))
+    expect(flagged).toEqual(['4', '5'])
   })
 
   it('새달만 자정 바로 앞뒤에 있어도 그 달은 uncertain이다 (2005-12-02는 새달이 자정 0.9분 뒤, 2017-02-26은 1.7분 뒤)', () => {

@@ -6,8 +6,9 @@
 // - 11월에서 다음 11월 사이가 13달이면 그중 중기(우수, 춘분, ... 동지, 대한)가 없는 첫 달이 윤달이다.
 //   윤달은 앞 달의 번호를 그대로 쓴다.
 //
-// 한국천문연구원의 음양력 자료가 아니라 계산한 값이다. 새달이 자정 가까이에 있거나 중기가 자정 가까이에 있으면
-// 하루 어긋날 수 있어서 결과의 uncertain으로 알린다.
+// 한국천문연구원의 음양력 자료가 아니라 계산한 값이다. 새달이 자정 가까이에 있으면 그 달의 시작이 하루 어긋날 수 있고,
+// 중기가 자정 가까이에서 달 경계를 넘나들면 윤달 위치가 바뀌어 11월에서 다음 11월까지 구간 전체의 달 번호가
+// 달라질 수 있다. 이런 달은 결과의 uncertain으로 알린다.
 
 import { newMoonIndexNear, newMoonUnixMs } from './new-moon'
 import { getSolarTerms } from './solar-terms'
@@ -38,7 +39,8 @@ export interface SolarDate {
   day: number
 }
 
-// 변환 결과. uncertain이 true면 새달이나 중기가 자정 가까이에 있어서 하루 어긋날 수 있다.
+// 변환 결과. uncertain이 true면 새달이나 중기가 한국 표준시 자정 가까이에 있어서 날짜가 하루 어긋나거나(새달),
+// 윤달 위치가 바뀌어 같은 구간(동지가 든 11월에서 다음 11월까지)의 달 번호가 달라질 수 있다(중기).
 export interface LunarConversion<T> {
   date: T
   uncertain: boolean
@@ -70,10 +72,20 @@ function nearMinutes(unixMs: number): number {
 
 const dayOf = (unixMs: number): number => Math.floor((unixMs + KST_OFFSET_MS) / MS_PER_DAY)
 
+// 한국 표준시로 그날 0시부터 지난 분
+function minuteOfDay(unixMs: number): number {
+  return ((((unixMs + KST_OFFSET_MS) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY) / 60_000
+}
+
 // 한국 표준시 자정과의 거리(분)
 function minutesFromMidnight(unixMs: number): number {
-  const minuteOfDay = ((((unixMs + KST_OFFSET_MS) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY) / 60_000
-  return Math.min(minuteOfDay, MINUTES_PER_DAY - minuteOfDay)
+  const minutes = minuteOfDay(unixMs)
+  return Math.min(minutes, MINUTES_PER_DAY - minutes)
+}
+
+// 자정 가까이의 순간이 날짜를 바꿀 수 있는 두 날 중 뒤쪽 날 (0시 직후면 그날, 24시 직전이면 다음 날)
+function laterDayOf(unixMs: number): number {
+  return minuteOfDay(unixMs) < MINUTES_PER_DAY / 2 ? dayOf(unixMs) : dayOf(unixMs) + 1
 }
 
 function isNearMidnight(unixMs: number): boolean {
@@ -114,7 +126,8 @@ function buildMonths(): LunarMonth[] {
   const startDays: number[] = []
   const hasZhongqi: boolean[] = []
   const hasSolstice: boolean[] = []
-  const nearMidnight: boolean[] = []
+  // 달의 시작이나 끝(이웃 달의 시작)인 새달이 자정 가까이에 있는 달
+  const edgeNear: boolean[] = []
   for (let i = 0; i < count; i++) {
     const startMs = moons[i] as number
     const endMs = moons[i + 1] as number
@@ -124,17 +137,47 @@ function buildMonths(): LunarMonth[] {
     const inside = zhongqi.filter((item) => item.day >= start && item.day < end)
     hasZhongqi.push(inside.length > 0)
     hasSolstice.push(inside.some((item) => item.winterSolstice))
-    const nearEdge = isNearMidnight(startMs) || isNearMidnight(endMs)
-    // 달의 앞뒤 하루 안에 있는 중기가 자정 가까이에 있으면 그 달의 경계나 윤달 판정이 흔들릴 수 있다
-    const nearZhongqi = zhongqi.some(
-      (item) => item.day >= start - 1 && item.day <= end && isNearMidnight(item.unixMs),
-    )
-    nearMidnight.push(nearEdge || nearZhongqi)
+    edgeNear.push(isNearMidnight(startMs) || isNearMidnight(endMs))
   }
 
-  // 동지가 든 달(11월)들
+  // 동지가 든 달(11월)들과, 이웃한 11월 사이의 구간 (a, b]
   const solsticeMonths: number[] = []
   for (let i = 0; i < count; i++) if (hasSolstice[i]) solsticeMonths.push(i)
+  const spanOf: number[] = new Array<number>(count).fill(-1)
+  for (let s = 0; s + 1 < solsticeMonths.length; s++) {
+    for (let i = (solsticeMonths[s] as number) + 1; i <= (solsticeMonths[s + 1] as number); i++) {
+      spanOf[i] = s
+    }
+  }
+
+  // 윤달과 달 번호는 11월에서 다음 11월까지 구간 전체로 정해진다. 자정 가까이의 순간 하나가 어느 달에
+  // 속하는지 바뀌면 그 구간의 윤달 위치가 달라져서, 멀리 떨어진 달의 번호까지 바뀔 수 있다.
+  // 그래서 달 경계(j번째 달의 첫날)가 걸린 경우에는 그 경계 양쪽 달이 속한 구간 전체를 불확실로 본다.
+  const monthStartingOn = new Map<number, number>()
+  startDays.forEach((day, i) => {
+    monthStartingOn.set(day, i)
+  })
+  const uncertainSpans = new Set<number>()
+  const flagBoundary = (j: number): void => {
+    for (const month of [j - 1, j]) {
+      const span = spanOf[month]
+      if (span !== undefined && span >= 0) uncertainSpans.add(span)
+    }
+  }
+  // (1) 자정 가까이의 중기가 새달이 든 날(달 경계)에 걸쳐 앞달에 속할 수도 뒷달에 속할 수도 있는 경우
+  for (const item of zhongqi) {
+    if (!isNearMidnight(item.unixMs)) continue
+    const boundary = monthStartingOn.get(laterDayOf(item.unixMs))
+    if (boundary !== undefined) flagBoundary(boundary)
+  }
+  // (2) 자정 가까이의 새달이 달 경계를 하루 옮길 수 있고, 앞쪽 날에 중기가 있는 경우.
+  // 새달이 앞날로 당겨지면 그 중기가 앞달에서 뒷달로 넘어간다. 중기가 뒤쪽 날에 있으면 어느 쪽이든 같은 달이다.
+  for (let j = 1; j < count; j++) {
+    const moon = moons[j] as number
+    if (!isNearMidnight(moon)) continue
+    const earlier = laterDayOf(moon) - 1
+    if (zhongqi.some((item) => item.day === earlier)) flagBoundary(j)
+  }
 
   const months: LunarMonth[] = []
   // 이웃한 11월 사이를 한 구간으로 보고 번호를 매긴다
@@ -162,7 +205,7 @@ function buildMonths(): LunarMonth[] {
     for (let i = a + 1; i <= b; i++) {
       const startDay = startDays[i] as number
       const days = (startDays[i + 1] as number) - startDay
-      const uncertain = nearMidnight[i] as boolean
+      const uncertain = (edgeNear[i] as boolean) || uncertainSpans.has(s)
       if (i === leapIndex) {
         // 윤달은 앞 달의 번호와 해를 그대로 쓴다
         months.push({ year: lastYear, month: lastNumber, leap: true, startDay, days, uncertain })
