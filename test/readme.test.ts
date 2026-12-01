@@ -192,4 +192,20 @@ describe('README의 지원 범위와 설명', () => {
     })
     expect(readme).toContain('{ year: 2023, month: 3, day: 22 }')
   })
+
+  it('패키지 이름과 설치 명령, 개발 명령이 package.json과 맞다', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      name: string
+      license: string
+      scripts: Record<string, string>
+    }
+    expect(readme).toContain(`npm install ${pkg.name}`)
+    expect(readme).toContain(`from '${pkg.name}'`)
+    expect(readme).not.toContain("from 'manseryeok'")
+    expect(readme).toContain(pkg.license)
+    for (const script of ['check:lunar', 'check:package', 'check:solar-term-range']) {
+      expect(pkg.scripts[script], script).toBeDefined()
+      expect(readme, script).toContain(`npm run ${script}`)
+    }
+  })
 })
