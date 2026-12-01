@@ -10,17 +10,31 @@ import { getDayPillar } from './day-pillar'
 import type { Pillar } from './ganzhi'
 import { getHourPillar } from './hour-pillar'
 import { KOREA_TIME_YEARS, toKoreaStandardTime } from './korea-time'
+import { lunarToSolar, type SolarDate } from './lunar-calendar'
 import { getMonthPillar } from './month-pillar'
 import type { SolarTermName } from './solar-term-names'
 import { getJieTerms, type SolarTerm } from './solar-terms'
 import { getYearPillar } from './year-pillar'
 
 export interface BirthInput {
+  // 양력이면 생략하거나 'solar'로 쓴다.
+  calendar?: 'solar'
   // 양력 출생 연월일
   year: number
   month: number
   day: number
   // 출생 시각(한국의 벽시계 시각). 모르면 둘 다 생략한다. 하나만 주면 RangeError다.
+  hour?: number
+  minute?: number
+}
+
+// 음력 출생 입력. 날짜는 음력이고 윤달이면 leap을 true로 준다. 시각은 양력 입력과 같다.
+export interface LunarBirthInput {
+  calendar: 'lunar'
+  year: number
+  month: number
+  day: number
+  leap?: boolean
   hour?: number
   minute?: number
 }
@@ -67,12 +81,18 @@ export type SajuWarning =
       chosen: 'earlier' | 'later'
     }
   | {
+      // 음력 날짜를 양력으로 바꾼 결과가 하루 어긋날 수 있다 (lunarToSolar의 uncertain).
+      type: 'lunar-conversion-uncertain'
+    }
+  | {
       // 23:00~24:00(야자시)에 태어났다. 일주를 어느 날로 볼지는 학파마다 다르다.
       type: 'night-zi'
       dayChangeAt: '00:00' | '23:00'
     }
 
 export interface Saju {
+  // 음력으로 입력했을 때 바꾼 양력 날짜. 양력으로 입력했으면 없다.
+  solarDate?: SolarDate
   pillars: FourPillars
   // 계산에 쓴 UTC+9 표준시. 출생 시각을 모르면 null이다.
   standardTime: CivilDateTime | null
@@ -128,8 +148,25 @@ function assertOptions(options: SajuOptions | undefined): void {
   }
 }
 
-export function getSaju(birth: BirthInput, options?: SajuOptions): Saju {
+export function getSaju(birth: BirthInput | LunarBirthInput, options?: SajuOptions): Saju {
   assertOptions(options)
+  const calendar: unknown = birth.calendar
+  if (calendar === 'lunar') {
+    const { year, month, day, leap, hour, minute } = birth as LunarBirthInput
+    const converted = lunarToSolar({ year, month, day, leap })
+    const saju = getSolarSaju({ ...converted.date, hour, minute }, options)
+    const warnings: SajuWarning[] = converted.uncertain
+      ? [{ type: 'lunar-conversion-uncertain' }, ...saju.warnings]
+      : saju.warnings
+    return { solarDate: converted.date, ...saju, warnings }
+  }
+  if (calendar !== undefined && calendar !== 'solar') {
+    throw new RangeError(`calendar는 'solar' 또는 'lunar'여야 한다: ${JSON.stringify(calendar)}`)
+  }
+  return getSolarSaju(birth as BirthInput, options)
+}
+
+function getSolarSaju(birth: BirthInput, options: SajuOptions | undefined): Saju {
   const { year, month, day, hour, minute } = birth
   if ((hour === undefined) !== (minute === undefined)) {
     throw new RangeError('출생 시각은 hour와 minute를 함께 주거나 둘 다 생략해야 한다')

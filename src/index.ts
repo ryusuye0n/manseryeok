@@ -49,6 +49,7 @@ export { getMonthlyLuck } from './monthly-luck'
 export type {
   BirthInput,
   FourPillars,
+  LunarBirthInput,
   Saju,
   SajuOptions,
   SajuPillarName,
