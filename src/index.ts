@@ -1,3 +1,5 @@
+export type { AnnualLuck } from './annual-luck'
+export { getAnnualLuck, LUCK_YEARS } from './annual-luck'
 export type { CivilDateTime } from './civil-date-time'
 export type { DayPillarOptions } from './day-pillar'
 export { DAY_PILLAR_YEARS, getDayPillar } from './day-pillar'
@@ -18,6 +20,8 @@ export type {
 } from './major-luck'
 export { getMajorLuck } from './major-luck'
 export { getMonthPillar } from './month-pillar'
+export type { MonthlyLuck } from './monthly-luck'
+export { getMonthlyLuck } from './monthly-luck'
 export type {
   BirthInput,
   FourPillars,
