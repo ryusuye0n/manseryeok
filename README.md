@@ -40,6 +40,18 @@ const dst = getSaju({ year: 1988, month: 7, day: 7, hour: 6, minute: 40 })
 dst.standardTime // { year: 1988, month: 7, day: 7, hour: 5, minute: 40 }
 ```
 
+### 입력 파라미터
+
+| 파라미터 | 타입 | 설명 | 범위 |
+|---|---|---|---|
+| `year` | number | 연도 | 양력 1900–2150, 음력 1912–2148 |
+| `month` | number | 월 | 1–12 |
+| `day` | number | 일 | 1–31 (양력), 1–30 (음력) |
+| `hour` | number? | 시 (24시간제). 모르면 `minute`와 함께 생략 | 0–23 |
+| `minute` | number? | 분. 모르면 `hour`와 함께 생략 | 0–59 |
+| `calendar` | `'solar'` | `'lunar'`? | 양력 또는 음력. 기본 `'solar'` | |
+| `leap` | boolean? | 윤달 여부 (음력일 때만) | 기본 `false` |
+
 ### 🌙 음력으로 입력할 때
 
 `calendar: 'lunar'`로 음력 날짜를 넣으면 양력으로 바꾼 뒤 같은 방식으로 계산합니다. 윤달이면 `leap: true`를 줍니다. 바꾼 양력 날짜는 `solarDate`에 담깁니다.
@@ -136,13 +148,22 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 | `getMajorLuck(birth, gender)` | 대운 |
 | `getAnnualLuck(year)`, `getMonthlyLuck(year)` | 세운, 월운 |
 | `analyzePillars(pillars)` | 오행, 십성, 지장간 |
-| `getTenGod(dayStem, stem)`, `getHiddenStems(branch)` | 십성, 지장간 |
+| `getTenGod(dayStem, stem)`, `getHiddenStems(branch)`, `getMainStem(branch)` | 십성, 지장간, 지지의 본기 천간 |
+| `getStemElement(stem)`, `getBranchElement(branch)`, `getStemPolarity(stem)` | 천간과 지지의 오행, 천간의 음양 |
 | `lunarToSolar(lunar)`, `solarToLunar(solar)` | 음력과 양력 변환 |
 | `getSolarTerms(year)`, `getSolarTermPeriod(at)` | 24절기 |
 | `toKoreaStandardTime(wall)` | 한국 벽시계 시각을 표준시로 |
 | `getYearPillar(at)`, `getMonthPillar(at)`, `getDayPillar(at)`, `getHourPillar(at)` | 각 기둥 |
 
 범위를 벗어난 입력이나 실재하지 않는 날짜는 `RangeError`입니다.
+
+## 📚 출처
+
+- 절기 표: 공공데이터포털 [한국천문연구원_특일 정보](https://www.data.go.kr/data/15012690/openapi.do) (이용허락범위 제한 없음)
+- 음력 대조: 공공데이터포털 [한국천문연구원_음양력 정보](https://www.data.go.kr/data/15012679/openapi.do) (검증에만 사용)
+- 태양 황경: VSOP87D (P. Bretagnon and G. Francou, *Astronomy & Astrophysics* 202, 1988)
+- 천체 계산: Jean Meeus, *Astronomical Algorithms* 2판. 지구 자전 보정값은 Espenak and Meeus 다항식
+- 한국 시간대 규칙: IANA 시간대 데이터베이스 Asia/Seoul (2026a)
 
 ## 📄 라이선스
 
