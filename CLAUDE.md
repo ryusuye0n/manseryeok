@@ -56,8 +56,21 @@
 - 빌드: `npm run build`
 - 패키지 검사(런타임 의존성, 배포 파일): `npm run check:package` (빌드한 뒤에 실행한다)
 - PR 규칙 검사: CI의 `pr-rules`가 `npm run check:pr`로 실행한다. 규칙은 `scripts/pr-rules.ts`에 있다.
-- 절기 표 다시 만들기: `npm run fetch:solar-terms` (한국천문연구원 API 키가 `.env`의 `KASI_SERVICE_KEY`에 있어야 한다)
+- 절기 표 다시 만들기: `npm run fetch:solar-terms` (인자 없이 실행하면 지금 표와 같은 범위로 만든다. 한국천문연구원 API 키가 `.env`의 `KASI_SERVICE_KEY`에 있어야 한다)
+- 절기 표 범위 확인: `npm run check:solar-term-range` (API가 표보다 넓으면 종료 코드 3, 같으면 0)
 - 태양 황경 계산 데이터 다시 만들기: `node scripts/extract-vsop87.ts <VSOP87D.ear 경로>` (원본은 IMCCE에서 받는다. 저장소에 넣지 않는다)
+
+## 절기 표 갱신 절차
+
+한국천문연구원 24절기 API는 지금 1920~2028년만 지원한다. 지원 연도가 늘어나면 표를 늘려서 표 밖 계산값 구간을 줄인다.
+
+1. `npm run check:solar-term-range`로 API 범위를 확인한다. 표를 늘릴 수 있으면(종료 코드 3) 출력된 명령을 쓴다.
+2. `npm run fetch:solar-terms -- --from <첫 연도> --to <끝 연도> --out src/data/solar-terms.generated.ts`로 표를 다시 만든다. 검증을 통과하지 못한 연도가 있으면 파일을 쓰지 않는다.
+   `fetch-solar-terms.ts`의 기본 범위는 지금 표의 처음과 끝 연도에서 읽으므로, 표를 늘린 뒤에는 인자 없이 `npm run fetch:solar-terms`를 실행해도 늘어난 범위 그대로 다시 만들고 표가 줄지 않는다. 지금 표와 다른 범위는 `--out`을 꼭 지정해야 한다.
+3. `npm test`가 실패하는 곳의 숫자를 고친다. 표의 처음과 끝, 연도 수, 표 밖 연도를 가정한 테스트에 숫자가 들어 있다.
+   (`test/solar-terms.test.ts`, `test/solar-term-calculation.test.ts`, `test/major-luck.test.ts`, `test/saju.test.ts`, `test/year-month-pillar.test.ts`, 세운과 월운 테스트 등)
+4. 계산값과 표를 비교하는 테스트(`test/solar-term-calculation.test.ts`)가 표가 늘어난 연도에서도 통과하는지 확인하고, 표 밖 구간의 오차 설명(함수 주석, README)을 새 범위로 고친다.
+5. 한 PR로 올리고, 본문에 새 범위와 계산값 비교 결과를 적는다.
 
 ## 코드 스타일
 
