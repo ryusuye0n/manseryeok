@@ -7,9 +7,11 @@ import {
   getMonthlyLuck,
   getSaju,
   LUCK_YEARS,
+  lunarToSolar,
   type Pillar,
   SOLAR_TERM_SUPPORTED_YEARS,
   SOLAR_TERM_YEARS,
+  solarToLunar,
   toKoreaStandardTime,
 } from '../src/index'
 
@@ -161,6 +163,7 @@ describe('README의 지원 범위와 설명', () => {
       'solar-term-on-day',
       'ambiguous-clock-time',
       'night-zi',
+      'lunar-conversion-uncertain',
       'major-luck-depends-on-time',
     ]) {
       expect(readme, warning).toContain(warning)
@@ -171,5 +174,22 @@ describe('README의 지원 범위와 설명', () => {
     const { warnings } = getSaju({ year: 2024, month: 2, day: 4, hour: 17, minute: 27 })
     expect(warnings.map((warning) => warning.type)).toEqual(['solar-term-near'])
     expect(readme).toContain('2024-02-04 17:27은 입춘 시각과 같은 분이라')
+  })
+
+  it('음력 입력과 변환 예제', () => {
+    const lunar = getSaju({ calendar: 'lunar', year: 2024, month: 1, day: 1, hour: 9, minute: 30 })
+    expect(lunar.solarDate).toEqual({ year: 2024, month: 2, day: 10 })
+    expect(lunar.pillars).toEqual(
+      getSaju({ year: 2024, month: 2, day: 10, hour: 9, minute: 30 }).pillars,
+    )
+    expect(lunarToSolar({ year: 2023, month: 2, day: 1, leap: true })).toEqual({
+      date: { year: 2023, month: 3, day: 22 },
+      uncertain: false,
+    })
+    expect(solarToLunar({ year: 2024, month: 2, day: 10 })).toEqual({
+      date: { year: 2024, month: 1, day: 1, leap: false },
+      uncertain: false,
+    })
+    expect(readme).toContain('{ year: 2023, month: 3, day: 22 }')
   })
 })
