@@ -49,7 +49,7 @@ dst.standardTime // { year: 1988, month: 7, day: 7, hour: 5, minute: 40 }
 | `day` | number | 일 | 1–31 (양력), 1–30 (음력) |
 | `hour` | number? | 시 (24시간제). 모르면 `minute`와 함께 생략 | 0–23 |
 | `minute` | number? | 분. 모르면 `hour`와 함께 생략 | 0–59 |
-| `calendar` | `'solar'` | `'lunar'`? | 양력 또는 음력. 기본 `'solar'` | |
+| `calendar` | `'solar'` 또는 `'lunar'`? | 양력 또는 음력. 기본 `'solar'` | |
 | `leap` | boolean? | 윤달 여부 (음력일 때만) | 기본 `false` |
 
 ### 🌙 음력으로 입력할 때
