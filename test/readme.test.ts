@@ -129,11 +129,11 @@ describe('README 예제', () => {
 
 describe('README의 지원 범위와 설명', () => {
   it('절기 표, 계산, 세운과 월운의 연도 범위가 코드와 같다', () => {
-    expect(readme).toContain(`${SOLAR_TERM_YEARS.first}~${SOLAR_TERM_YEARS.last}년`)
+    expect(readme).toContain(`${SOLAR_TERM_YEARS.first}–${SOLAR_TERM_YEARS.last}년`)
     expect(readme).toContain(
-      `${SOLAR_TERM_SUPPORTED_YEARS.first}~${SOLAR_TERM_SUPPORTED_YEARS.last}년`,
+      `${SOLAR_TERM_SUPPORTED_YEARS.first}–${SOLAR_TERM_SUPPORTED_YEARS.last}년`,
     )
-    expect(readme).toContain(`${LUCK_YEARS.first}~${LUCK_YEARS.last}년`)
+    expect(readme).toContain(`${LUCK_YEARS.first}–${LUCK_YEARS.last}년`)
   })
 
   it('주요 함수가 모두 소개되어 있다', () => {
