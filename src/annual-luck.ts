@@ -1,14 +1,12 @@
 // 세운(해마다 들어오는 간지)을 구한다.
 //
 // 세운의 한 해는 설날이 아니라 입춘에서 다음 입춘 직전까지다. 연주와 같은 기준이다.
-// 간지는 기원후 4년이 갑자년이라는 계산으로 정한다.
+// 간지는 연주 계산(getYearPillar)과 같다.
 
 import type { CivilDateTime } from './civil-date-time'
-import { type Pillar, pillarFromIndex } from './ganzhi'
+import type { Pillar } from './ganzhi'
 import { getSolarTerms, SOLAR_TERM_SUPPORTED_YEARS, type SolarTerm } from './solar-terms'
-
-// 기원후 4년이 갑자년이다.
-const FIRST_GAPJA_YEAR = 4
+import { getYearPillar } from './year-pillar'
 
 // 세운과 월운을 구할 수 있는 연도. 한 해의 끝(다음 해 입춘, 다음 해 소한)이 필요해서 절기 지원 범위의 마지막 해는 뺀다.
 export const LUCK_YEARS: { readonly first: number; readonly last: number } = Object.freeze({
@@ -57,7 +55,7 @@ export function getAnnualLuck(year: number): AnnualLuck {
   const end = lichunOf(year + 1)
   return {
     year,
-    pillar: pillarFromIndex(year - FIRST_GAPJA_YEAR),
+    pillar: getYearPillar(toCivilDateTime(start)),
     start: toCivilDateTime(start),
     end: toCivilDateTime(end),
     source: start.source === 'calculated' || end.source === 'calculated' ? 'calculated' : 'table',
