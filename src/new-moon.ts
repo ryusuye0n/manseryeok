@@ -88,8 +88,9 @@ export function newMoonUnixMs(k: number): number {
   return approxMs - seconds * 1000
 }
 
-// 주어진 UTC 시각 이후(또는 같은) 첫 새달의 번호 k의 근삿값
+// 주어진 UTC 시각에서 가장 가까운 새달의 번호 k. 그 새달은 주어진 시각보다 앞일 수도 뒤일 수도 있다.
 export function newMoonIndexNear(unixMs: number): number {
   const jd = unixMs / MS_PER_DAY + UNIX_EPOCH_JD
-  return Math.round((jd - KNOWN_NEW_MOON_JDE) / SYNODIC_MONTH)
+  // Math.round가 -0을 돌려줄 수 있어서 0을 더해 정규화한다
+  return Math.round((jd - KNOWN_NEW_MOON_JDE) / SYNODIC_MONTH) + 0
 }

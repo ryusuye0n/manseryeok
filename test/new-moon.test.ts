@@ -32,6 +32,17 @@ describe('새달 시각', () => {
     }
   })
 
+  it('newMoonIndexNear는 가장 가까운 새달을 찾는다 (앞일 수도 뒤일 수도 있다)', () => {
+    for (const k of [-1000, 0, 500, 1800]) {
+      const moon = newMoonUnixMs(k)
+      expect(newMoonIndexNear(moon - 10 * 86_400_000)).toBe(k)
+      expect(newMoonIndexNear(moon + 10 * 86_400_000)).toBe(k)
+      // 다음 새달에 더 가까워지면 다음 번호다
+      expect(newMoonIndexNear(moon + 20 * 86_400_000)).toBe(k + 1)
+      expect(newMoonIndexNear(moon - 20 * 86_400_000)).toBe(k - 1)
+    }
+  })
+
   it('이웃한 새달 사이는 29.2~29.9일이다 (1900~2150년 모든 새달)', () => {
     const first = newMoonIndexNear(Date.UTC(1900, 1, 1))
     const last = newMoonIndexNear(Date.UTC(2149, 10, 1))
