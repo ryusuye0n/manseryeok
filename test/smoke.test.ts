@@ -10,6 +10,7 @@ describe('진입점', () => {
       'HEAVENLY_STEMS',
       'KOREA_TIME_YEARS',
       'LUCK_YEARS',
+      'LUNAR_YEARS',
       'SOLAR_TERM_NAMES',
       'SOLAR_TERM_SUPPORTED_YEARS',
       'SOLAR_TERM_YEARS',
@@ -31,6 +32,8 @@ describe('진입점', () => {
       'getStemPolarity',
       'getTenGod',
       'getYearPillar',
+      'lunarToSolar',
+      'solarToLunar',
       'toKoreaStandardTime',
     ])
   })
