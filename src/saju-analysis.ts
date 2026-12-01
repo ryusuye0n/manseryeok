@@ -57,11 +57,13 @@ export interface SajuAnalysis {
   }
   // 천간과 지지 글자(시각을 모르면 6글자, 알면 8글자)의 오행 개수. 지장간은 세지 않는다.
   elementCounts: Record<FiveElement, number>
-  // 위에 지지의 지장간(여기, 중기, 정기 모두)의 오행도 더한 개수
+  // 천간과 지지 속 지장간(여기, 중기, 정기 모두)의 오행 개수. 지지 글자 자체는 세지 않는다
+  // (지지의 오행은 정기의 오행과 같아서 지지 글자까지 세면 정기가 두 번 세어진다).
   elementCountsWithHidden: Record<FiveElement, number>
   // 일간을 뺀 천간과 지지(정기 기준)의 십성 개수
   tenGodCounts: Record<TenGod, number>
-  // 지지의 지장간(여기, 중기, 정기 모두)을 십성으로 읽어 더한 개수
+  // 일간을 뺀 천간과 지지 속 지장간(여기, 중기, 정기 모두)의 십성 개수. 오행과 같은 규칙으로 세므로
+  // 지지의 정기는 지장간 안에서 한 번만 센다.
   tenGodCountsWithHidden: Record<TenGod, number>
 }
 
@@ -109,7 +111,6 @@ export function analyzePillars(pillars: FourPillars): SajuAnalysis {
     elementCounts[pillar.stem.element]++
     elementCounts[pillar.branch.element]++
     elementCountsWithHidden[pillar.stem.element]++
-    elementCountsWithHidden[pillar.branch.element]++
     if (pillar.stem.tenGod !== null) {
       tenGodCounts[pillar.stem.tenGod]++
       tenGodCountsWithHidden[pillar.stem.tenGod]++

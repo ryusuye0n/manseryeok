@@ -417,24 +417,67 @@ describe('analyzePillars', () => {
     ])
   })
 
-  it('오행 개수: 8글자는 모두 합쳐 8, 지장간을 더하면 더 많다', () => {
+  it('오행 개수: 8글자는 모두 합쳐 8이다 (지장간은 세지 않는다)', () => {
     const analysis = analyzePillars(four('갑진', '병인', '무술', '기유'))
     expect(Object.values(analysis.elementCounts).reduce((sum, count) => sum + count, 0)).toBe(8)
     expect(analysis.elementCounts).toEqual({ 목: 2, 화: 1, 토: 4, 금: 1, 수: 0 })
-    const withHidden = Object.values(analysis.elementCountsWithHidden).reduce(
-      (sum, count) => sum + count,
-      0,
-    )
-    // 지장간: 진 3 + 인 3 + 술 3 + 유 2 = 11, 합계 19
-    expect(withHidden).toBe(8 + 11)
   })
 
-  it('십성 개수: 일간을 뺀 7글자(천간 3 + 지지 4)이고 지장간을 더하면 지장간 개수만큼 늘어난다', () => {
+  it('지장간 포함 개수는 오행과 십성이 같은 규칙이다: 천간 + 지지 속 지장간 (지지 글자는 세지 않는다)', () => {
     const analysis = analyzePillars(four('갑진', '병인', '무술', '기유'))
-    expect(Object.values(analysis.tenGodCounts).reduce((sum, count) => sum + count, 0)).toBe(7)
+    // 천간 4개(갑 병 무 기), 지장간 11개(진 을계무, 인 무병갑, 술 신정무, 유 경신)
+    expect(analysis.elementCountsWithHidden).toEqual({ 목: 3, 화: 3, 토: 5, 금: 3, 수: 1 })
+    expect(
+      Object.values(analysis.elementCountsWithHidden).reduce((sum, count) => sum + count, 0),
+    ).toBe(4 + 11)
+    // 십성은 일간(무)을 뺀 천간 3개와 같은 지장간 11개다
     expect(
       Object.values(analysis.tenGodCountsWithHidden).reduce((sum, count) => sum + count, 0),
     ).toBe(3 + 11)
+  })
+
+  it('지장간 포함 십성 분포: 천간은 자기 십성, 지장간은 각자의 십성으로 센다 (일간 무)', () => {
+    const analysis = analyzePillars(four('갑진', '병인', '무술', '기유'))
+    // 천간: 갑 편관, 병 편인, 기 겁재
+    // 지장간: 진(을 정관, 계 정재, 무 비견), 인(무 비견, 병 편인, 갑 편관), 술(신 상관, 정 정인, 무 비견), 유(경 식신, 신 상관)
+    expect(analysis.tenGodCountsWithHidden).toEqual({
+      비견: 3,
+      겁재: 1,
+      식신: 1,
+      상관: 2,
+      편재: 0,
+      정재: 1,
+      편관: 2,
+      정관: 1,
+      편인: 2,
+      정인: 1,
+    })
+  })
+
+  it('지장간 포함 개수의 합이 60갑자 어디서나 천간 수 + 지장간 수와 같다', () => {
+    for (let index = 0; index < 60; index++) {
+      const analysis = analyzePillars({
+        year: pillar(`${HEAVENLY_STEMS[index % 10]}${EARTHLY_BRANCHES[index % 12]}`),
+        month: pillar(`${HEAVENLY_STEMS[(index + 2) % 10]}${EARTHLY_BRANCHES[(index + 2) % 12]}`),
+        day: pillar(`${HEAVENLY_STEMS[(index + 4) % 10]}${EARTHLY_BRANCHES[(index + 4) % 12]}`),
+        hour: pillar(`${HEAVENLY_STEMS[(index + 6) % 10]}${EARTHLY_BRANCHES[(index + 6) % 12]}`),
+      })
+      const hidden = [
+        analysis.pillars.year,
+        analysis.pillars.month,
+        analysis.pillars.day,
+        analysis.pillars.hour,
+      ].reduce((sum, item) => sum + (item?.branch.hiddenStems.length ?? 0), 0)
+      const sum = (counts: Record<string, number>): number =>
+        Object.values(counts).reduce((total, count) => total + count, 0)
+      expect(sum(analysis.elementCountsWithHidden), `${index}`).toBe(4 + hidden)
+      expect(sum(analysis.tenGodCountsWithHidden), `${index}`).toBe(3 + hidden)
+    }
+  })
+
+  it('십성 개수: 일간을 뺀 7글자(천간 3 + 지지 정기 4)다', () => {
+    const analysis = analyzePillars(four('갑진', '병인', '무술', '기유'))
+    expect(Object.values(analysis.tenGodCounts).reduce((sum, count) => sum + count, 0)).toBe(7)
   })
 
   it('시각을 모르면 시주를 건너뛰고 6글자로 센다', () => {
