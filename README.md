@@ -1,6 +1,6 @@
 # manseryeok (만세력)
 
-사주 8자(연주, 월주, 일주, 시주)와 대운, 세운, 월운, 오행과 십성을 계산하는 TypeScript 라이브러리입니다.
+사주 8자(연주, 월주, 일주, 시주)와 대운, 세운, 월운, 오행과 십성, 음력 변환을 계산하는 TypeScript 라이브러리입니다.
 
 - 런타임 의존성이 없습니다. (ESM, Node 24 이상)
 - 한국에서 태어난 사람을 기준으로 합니다. 서머타임, UTC+8:30 시기, 1908년 이전 지방평균시의 벽시계 시각을 UTC+9 표준시로 바꿔서 계산합니다.
@@ -47,6 +47,18 @@ const unknownTime = getSaju({ year: 1990, month: 6, day: 15 })
 unknownTime.pillars.hour // null
 ```
 
+### 음력으로 입력할 때
+
+`calendar: 'lunar'`로 음력 날짜를 넣으면 양력으로 바꾼 뒤 같은 방식으로 계산합니다. 윤달이면 `leap: true`를 줍니다. 시각을 생략하는 방법도 같고, 바꾼 양력 날짜는 `solarDate`에 담깁니다.
+
+```ts
+const lunar = getSaju({ calendar: 'lunar', year: 2024, month: 1, day: 1, hour: 9, minute: 30 })
+lunar.solarDate // { year: 2024, month: 2, day: 10 }
+// 양력 2024-02-10 09:30으로 넣은 결과와 같습니다.
+```
+
+없는 윤달이나 지원 범위 밖의 음력은 `RangeError`입니다.
+
 ### 경고
 
 결과의 `warnings`는 믿고 쓸 수 있는 정도를 알려 줍니다.
@@ -57,6 +69,7 @@ unknownTime.pillars.hour // null
 | `solar-term-on-day` | 시각을 모르는데 그날 안에 12절이 있습니다. 시각에 따라 연주나 월주가 달라질 수 있습니다. |
 | `ambiguous-clock-time` | 시계가 되감겨 같은 시각이 두 번 있었습니다. `ambiguousTime` 옵션으로 고른 쪽을 썼습니다. |
 | `night-zi` | 23시대 출생입니다. 일주를 어느 날로 볼지는 학파마다 다릅니다. |
+| `lunar-conversion-uncertain` | 음력으로 입력했고, 변환 결과가 하루 어긋날 수 있습니다. [음력 변환](#음력-변환)을 보세요. |
 
 2024-02-04 17:27은 입춘 시각과 같은 분이라 `solar-term-near` 경고가 붙습니다. 입춘 1분 전에 태어났다면 연주가 계묘, 월주가 을축입니다.
 
@@ -92,6 +105,22 @@ getMonthlyLuck(2026).map((m) => m.pillar) // 경인 신묘 임진 ...
 
 대운은 시작 나이를 년, 월, 일, 시간으로 정밀하게 돌려줍니다. 출생 시각을 모르고 그날 12절이 있으면 대운의 기준 절기가 바뀔 수 있어서 `major-luck-depends-on-time` 경고가 붙습니다.
 
+## 음력 변환
+
+```ts
+import { lunarToSolar, solarToLunar } from 'manseryeok'
+
+lunarToSolar({ year: 2023, month: 2, day: 1, leap: true })
+// { date: { year: 2023, month: 3, day: 22 }, uncertain: false }
+
+solarToLunar({ year: 2024, month: 2, day: 10 })
+// { date: { year: 2024, month: 1, day: 1, leap: false }, uncertain: false }
+```
+
+한국천문연구원의 음양력 자료가 아니라 **새달(삭)과 24절기를 계산해서** 만든 값입니다. 한 달은 새달이 든 날부터 다음 새달 전날까지(한국 표준시 날짜 기준)이고, 동지가 든 달이 11월이며, 11월에서 다음 11월 사이가 13달이면 중기가 없는 첫 달이 윤달입니다.
+
+새달이나 중기가 한국 표준시 자정 가까이에 있으면 날짜가 하루 어긋나거나 윤달 위치가 바뀔 수 있습니다. 이런 경우 `uncertain`이 `true`가 되고, 윤달 위치에 영향이 있으면 같은 구간(11월에서 다음 11월까지)의 달 전체가 `true`입니다. 지원 범위(1912~2148년)의 날짜 중 약 3.5%가 `uncertain`입니다.
+
 ## 오행과 십성
 
 ```ts
@@ -115,6 +144,7 @@ analysis.pillars.year.stem // { stem: '갑', element: '목', polarity: '양', te
 | `getYearPillar(at)`, `getMonthPillar(at)`, `getDayPillar(at, options?)`, `getHourPillar(at)` | 각 기둥 |
 | `getMajorLuck(birth, gender, options?)` | 대운 |
 | `getAnnualLuck(year)`, `getMonthlyLuck(year)` | 세운, 월운 |
+| `lunarToSolar(lunar)`, `solarToLunar(solar)` | 음력과 양력 변환 (`uncertain` 포함) |
 | `analyzePillars(pillars)`, `getTenGod(dayStem, stem)`, `getHiddenStems(branch)` | 오행, 십성, 지장간 |
 
 `getYearPillar` 같은 개별 함수의 입력은 UTC+9 표준시입니다. 서머타임이나 UTC+8:30 시기의 벽시계 시각은 `toKoreaStandardTime`으로 먼저 바꿔야 합니다. `getSaju`와 `getMajorLuck`은 이 변환을 안에서 합니다.
@@ -136,7 +166,7 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 | 절기 계산값 | 1900~2150년 (표 밖) | `source: 'calculated'`, 분 단위로 어긋날 수 있음 |
 | 시간대 변환, 일주, 시주, 연주, 월주, 8자 | 1900~2150년 | 1900년 첫 소한(1월 초) 전은 월주를 구할 수 없음 |
 | 세운, 월운 | 1900~2149년 | 한 해의 끝이 되는 다음 해 절기가 필요함 |
-| 음력 입력 | 아직 없음 | 이슈로 관리 중 |
+| 음력 변환, 음력 입력 | 1912~2148년 | 계산값, 자정 가까운 경우 `uncertain` |
 
 범위를 벗어난 입력은 `RangeError`입니다.
 
@@ -160,6 +190,7 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 | 8자 통합 | 시간대 변환을 거친 독립 표본 6,000개 | 경고 없는 경우 불일치 0 |
 | 대운 | 남녀 8,000개 | 경계 경고가 붙은 5개를 뺀 7,995개의 방향과 간지 불일치 0, 시작 나이 최대 1분 차이 |
 | 세운, 월운 | 1900~2149년 250년 | 불일치 0 |
+| 음력 변환 | 독립 라이브러리(lunar-javascript)와 설날, 추석, 한국 윤달 목록 | 설명되지 않는 불일치 0 (라이브러리 쪽 새달 시각 오차 등으로 갈린 경우는 모두 원인을 확인) |
 | 십성, 오행 | 천간 100쌍, 천간과 지지의 오행, 8자 표본 30개 | 모두 일치 |
 
 **한계**
@@ -169,13 +200,14 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 - 비교 대상 라이브러리와 같은 규칙(입춘과 12절 기준, 오호둔, 3일 = 1년 등)을 쓰므로, 비교는 구현 오류를 잡는 확인이고 규칙 자체가 맞다는 증명은 아닙니다.
 - 한국 시간대 규칙은 IANA 시간대 데이터베이스(2026a)를 따랐습니다. 법령이나 관보 같은 원자료와는 대조하지 않았습니다.
 - 지장간의 일수는 학파마다 달라서 제공하지 않습니다. 자시 처리처럼 학파마다 다른 부분은 옵션이나 경고로 드러냅니다.
+- 음력은 계산값이라 한국천문연구원 음양력 자료와 대조하지 못했습니다. 1954~1961년 UTC+8:30 시기에는 당시 음력을 어느 기준으로 만들었는지 몰라서 자정 근처 판정을 넓게 잡았고, 2029년 이후는 ΔT 예측 때문에 `uncertain`이 늘어납니다.
 - 출생지의 경도에 따른 진태양시 보정은 하지 않습니다.
 
 ## 데이터 출처
 
 - 절기 표: 공공데이터포털 [한국천문연구원_특일 정보](https://www.data.go.kr/data/15012690/openapi.do) (이용허락범위 제한 없음). `npm run fetch:solar-terms`로 `src/data/solar-terms.generated.ts`를 만듭니다.
 - 태양 황경: VSOP87D, P. Bretagnon and G. Francou, *Astronomy & Astrophysics* 202, 309 (1988). IMCCE가 배포한 지구 계열에서 진폭이 큰 항 130개만 `src/data/earth-longitude.generated.ts`에 넣었습니다.
-- 겉보기 보정(장동, 광행차), 천체 계산 절차: Jean Meeus, *Astronomical Algorithms* 2판 (25장, 32장).
+- 겉보기 보정(장동, 광행차), 천체 계산 절차: Jean Meeus, *Astronomical Algorithms* 2판 (25장, 32장). 새달 계산은 49장입니다.
 - 지구 자전 보정값(ΔT): Espenak and Meeus 다항식 (NASA "Polynomial Expressions for Delta T").
 - 한국 시간대 규칙: IANA 시간대 데이터베이스 Asia/Seoul (2026a).
 
