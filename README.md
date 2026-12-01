@@ -1,27 +1,37 @@
-# manseryeok (만세력)
+# saju-kr (만세력)
 
-사주 8자(연주, 월주, 일주, 시주)와 대운, 세운, 월운, 오행과 십성, 음력 변환을 계산하는 TypeScript 라이브러리입니다.
+사주 8자와 대운, 세운, 월운, 오행과 십성, 음력 변환을 계산하는 TypeScript 만세력 라이브러리입니다.
 
-- 런타임 의존성이 없습니다. (ESM, Node 24 이상)
-- 한국에서 태어난 사람을 기준으로 합니다. 서머타임, UTC+8:30 시기, 1908년 이전 지방평균시의 벽시계 시각을 UTC+9 표준시로 바꿔서 계산합니다.
-- 절기는 한국천문연구원 표(1920~2028년)를 쓰고, 표 밖(1900~1919년, 2029~2150년)은 태양 황경을 계산해서 구합니다.
-- 계산 결과를 독립 라이브러리와 비교해서 검증했고, 어디까지 확인했고 무엇을 확인하지 못했는지를 [정확도](#정확도와-한계)에 적었습니다.
-
-## 설치
-
-아직 npm에 배포하지 않았습니다. 저장소를 받아 빌드해서 씁니다.
+> 의존성 **0개** · 음력은 한국천문연구원과 **50,722일 비교, 불일치 0** · 어긋날 수 있는 경우는 **경고로 알림**
 
 ```sh
-git clone https://github.com/ryusuye0n/manseryeok.git
-cd manseryeok
-npm ci
-npm run build   # dist/에 ESM과 타입 선언이 만들어집니다
+npm install saju-kr
 ```
 
-## 빠른 시작
+## 왜 saju-kr?
+
+| | |
+|:--|:--|
+| 🎯 **검증했다** | 음력은 한국천문연구원 음양력 API와 1912~2050년 50,722일을 하루씩 비교해서 불일치 0건이고, 비교한 방법과 못 한 것을 [정확도](#정확도와-한계)에 적었습니다. |
+| 🕰️ **한국 시간대** | 서머타임, UTC+8:30 시기, 1908년 이전 지방평균시의 벽시계 시각을 UTC+9 표준시로 바꿔서 계산합니다. |
+| ⚠️ **어긋날 수 있으면 알려 준다** | 절기 시각 바로 앞뒤, 시계가 되감긴 시각, 음력이 하루 어긋날 수 있는 경우를 `warnings`로 돌려줍니다. |
+| 🌙 **음력으로도 입력** | 음력 생일(윤달 포함)을 그대로 넣으면 같은 8자가 나옵니다. |
+| 📦 **가볍다** | 런타임 의존성이 없습니다. (ESM, Node 24 이상) |
+
+절기는 한국천문연구원 표(1920~2028년)를 쓰고, 표 밖(1900~1919년, 2029~2150년)은 태양 황경을 계산해서 구합니다.
+
+| 함수 | 하는 일 |
+|:--|:--|
+| `getSaju(input)` | 연주, 월주, 일주, 시주 (양력, 음력 입력) |
+| `getMajorLuck(birth, gender)` | 대운 |
+| `getAnnualLuck(year)`, `getMonthlyLuck(year)` | 세운, 월운 |
+| `analyzePillars(pillars)` | 오행, 십성, 지장간 |
+| `lunarToSolar(lunar)`, `solarToLunar(solar)` | 음력과 양력 변환 |
+
+## 3초 컷
 
 ```ts
-import { getSaju } from 'manseryeok'
+import { getSaju } from 'saju-kr'
 
 const saju = getSaju({ year: 2024, month: 2, day: 4, hour: 17, minute: 27 })
 const { year, month, day, hour } = saju.pillars
@@ -87,7 +97,7 @@ getSaju(birth, {
 ## 대운, 세운, 월운
 
 ```ts
-import { getAnnualLuck, getMajorLuck, getMonthlyLuck } from 'manseryeok'
+import { getAnnualLuck, getMajorLuck, getMonthlyLuck } from 'saju-kr'
 
 // 대운: 출생 정보와 성별('male' | 'female')
 const luck = getMajorLuck({ year: 1990, month: 6, day: 15, hour: 10, minute: 30 }, 'male')
@@ -108,7 +118,7 @@ getMonthlyLuck(2026).map((m) => m.pillar) // 경인 신묘 임진 ...
 ## 음력 변환
 
 ```ts
-import { lunarToSolar, solarToLunar } from 'manseryeok'
+import { lunarToSolar, solarToLunar } from 'saju-kr'
 
 lunarToSolar({ year: 2023, month: 2, day: 1, leap: true })
 // { date: { year: 2023, month: 3, day: 22 }, uncertain: false }
@@ -117,14 +127,14 @@ solarToLunar({ year: 2024, month: 2, day: 10 })
 // { date: { year: 2024, month: 1, day: 1, leap: false }, uncertain: false }
 ```
 
-한국천문연구원의 음양력 자료가 아니라 **새달(삭)과 24절기를 계산해서** 만든 값입니다. 한 달은 새달이 든 날부터 다음 새달 전날까지(한국 표준시 날짜 기준)이고, 동지가 든 달이 11월이며, 11월에서 다음 11월 사이가 13달이면 중기가 없는 첫 달이 윤달입니다.
+**새달(삭)과 24절기를 계산해서** 만든 값이고, 한국천문연구원 음양력 API와 대조해서 맞는지 확인했습니다([정확도](#정확도와-한계)). 한 달은 새달이 든 날부터 다음 새달 전날까지(한국 표준시 날짜 기준)이고, 동지가 든 달이 11월이며, 11월에서 다음 11월 사이가 13달이면 중기가 없는 첫 달이 윤달입니다.
 
-새달이나 중기가 한국 표준시 자정 가까이에 있으면 날짜가 하루 어긋나거나 윤달 위치가 바뀔 수 있습니다. 이런 경우 `uncertain`이 `true`가 되고, 윤달 위치에 영향이 있으면 같은 구간(11월에서 다음 11월까지)의 달 전체가 `true`입니다. 지원 범위(1912~2148년)의 날짜 중 약 3.5%가 `uncertain`입니다.
+새달이나 중기가 한국 표준시 자정 가까이에 있으면 날짜가 하루 어긋나거나 윤달 위치가 바뀔 수 있습니다. 이런 경우 `uncertain`이 `true`가 되고, 윤달 위치에 영향이 있으면 같은 구간(11월에서 다음 11월까지)의 달 전체가 `true`입니다. 지원 범위(1912~2148년)의 날짜 중 약 3.5%가 `uncertain`입니다. 한국천문연구원과 비교한 1912~2050년에서는 `uncertain`으로 표시한 767일도 모두 맞았습니다. 표시 기준이 넓다는 뜻이고 틀린 날이 있다는 뜻은 아닙니다.
 
 ## 오행과 십성
 
 ```ts
-import { analyzePillars } from 'manseryeok'
+import { analyzePillars } from 'saju-kr'
 
 const analysis = analyzePillars(saju.pillars)
 analysis.dayMaster // '무' (일간)
@@ -150,7 +160,7 @@ analysis.pillars.year.stem // { stem: '갑', element: '목', polarity: '양', te
 `getYearPillar` 같은 개별 함수의 입력은 UTC+9 표준시입니다. 서머타임이나 UTC+8:30 시기의 벽시계 시각은 `toKoreaStandardTime`으로 먼저 바꿔야 합니다. `getSaju`와 `getMajorLuck`은 이 변환을 안에서 합니다.
 
 ```ts
-import { toKoreaStandardTime } from 'manseryeok'
+import { toKoreaStandardTime } from 'saju-kr'
 
 toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 // { time: { year: 1948, month: 9, day: 12, hour: 22, minute: 30 }, ambiguous: true }
@@ -190,6 +200,7 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 | 8자 통합 | 시간대 변환을 거친 독립 표본 6,000개 | 경고 없는 경우 불일치 0 |
 | 대운 | 남녀 8,000개 | 경계 경고가 붙은 5개를 뺀 7,995개의 방향과 간지 불일치 0, 시작 나이 최대 1분 차이 |
 | 세운, 월운 | 1900~2149년 250년 | 불일치 0 |
+| 음력 변환 | 한국천문연구원 음양력 API, 1912~2050년 50,722일 (`npm run check:lunar`로 다시 비교) | 불일치 0, 1954~1961년 UTC+8:30 시기 2,699일과 윤달 1,491일도 모두 일치 |
 | 음력 변환 | 독립 라이브러리(lunar-javascript)와 설날, 추석, 한국 윤달 목록 | 설명되지 않는 불일치 0 (라이브러리 쪽 새달 시각 오차 등으로 갈린 경우는 모두 원인을 확인) |
 | 십성, 오행 | 천간 100쌍, 천간과 지지의 오행, 8자 표본 30개 | 모두 일치 |
 
@@ -200,7 +211,7 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 - 비교 대상 라이브러리와 같은 규칙(입춘과 12절 기준, 오호둔, 3일 = 1년 등)을 쓰므로, 비교는 구현 오류를 잡는 확인이고 규칙 자체가 맞다는 증명은 아닙니다.
 - 한국 시간대 규칙은 IANA 시간대 데이터베이스(2026a)를 따랐습니다. 법령이나 관보 같은 원자료와는 대조하지 않았습니다.
 - 지장간의 일수는 학파마다 달라서 제공하지 않습니다. 자시 처리처럼 학파마다 다른 부분은 옵션이나 경고로 드러냅니다.
-- 음력은 계산값이라 한국천문연구원 음양력 자료와 대조하지 못했습니다. 1954~1961년 UTC+8:30 시기에는 당시 음력을 어느 기준으로 만들었는지 몰라서 자정 근처 판정을 넓게 잡았고, 2029년 이후는 ΔT 예측 때문에 `uncertain`이 늘어납니다.
+- 음력은 계산값입니다. 한국천문연구원 음양력 API가 2050년까지라서 2051~2148년은 대조하지 못했고, 2029년 이후는 ΔT 예측 때문에 `uncertain`이 늘어납니다.
 - 출생지의 경도에 따른 진태양시 보정은 하지 않습니다.
 
 ## 데이터 출처
@@ -209,17 +220,21 @@ toKoreaStandardTime({ year: 1948, month: 9, day: 12, hour: 23, minute: 30 })
 - 태양 황경: VSOP87D, P. Bretagnon and G. Francou, *Astronomy & Astrophysics* 202, 309 (1988). IMCCE가 배포한 지구 계열에서 진폭이 큰 항 130개만 `src/data/earth-longitude.generated.ts`에 넣었습니다.
 - 겉보기 보정(장동, 광행차), 천체 계산 절차: Jean Meeus, *Astronomical Algorithms* 2판 (25장, 32장). 새달 계산은 49장입니다.
 - 지구 자전 보정값(ΔT): Espenak and Meeus 다항식 (NASA "Polynomial Expressions for Delta T").
+- 음력 대조: 공공데이터포털 [한국천문연구원_음양력 정보](https://www.data.go.kr/data/15012679/openapi.do). 검증에만 쓰고 데이터는 저장소에 넣지 않았습니다.
 - 한국 시간대 규칙: IANA 시간대 데이터베이스 Asia/Seoul (2026a).
 
 ## 개발
 
 ```sh
+git clone https://github.com/ryusuye0n/manseryeok.git
+cd manseryeok
 npm ci
 npm run typecheck   # 타입 검사
 npm run lint        # 린트와 포맷 검사
 npm test            # 테스트
 npm run build       # 빌드
 npm run check:package         # 배포될 파일 검사
+npm run check:lunar           # 음력 변환을 한국천문연구원 음양력 API와 비교 (build 뒤에, .env의 KASI_SERVICE_KEY 필요)
 npm run check:solar-term-range # 한국천문연구원 API 지원 범위 확인 (.env의 KASI_SERVICE_KEY 필요)
 ```
 
@@ -227,4 +242,4 @@ npm run check:solar-term-range # 한국천문연구원 API 지원 범위 확인 
 
 ## 라이선스
 
-아직 정하지 않았습니다.
+MIT
