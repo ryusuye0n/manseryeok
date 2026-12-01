@@ -1,8 +1,29 @@
 {
-  "name": "manseryeok",
-  "version": "0.0.0",
-  "private": true,
+  "name": "saju-kr",
+  "version": "0.1.0",
   "description": "사주 8자와 대운, 세운, 월운을 계산하는 TypeScript 만세력 라이브러리",
+  "keywords": [
+    "saju",
+    "manseryeok",
+    "사주",
+    "만세력",
+    "사주팔자",
+    "음력",
+    "24절기",
+    "korean",
+    "four-pillars",
+    "lunar-calendar"
+  ],
+  "license": "MIT",
+  "author": "ryusuye0n",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryusuye0n/manseryeok.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ryusuye0n/manseryeok/issues"
+  },
+  "homepage": "https://github.com/ryusuye0n/manseryeok#readme",
   "type": "module",
   "engines": {
     "node": ">=24"
