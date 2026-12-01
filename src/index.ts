@@ -7,6 +7,13 @@ export { getHourPillar } from './hour-pillar'
 export type { KoreaStandardTime, KoreaTimeOptions } from './korea-time'
 export { KOREA_TIME_YEARS, toKoreaStandardTime } from './korea-time'
 export type {
+  LunarConversion,
+  LunarDate,
+  LunarInput,
+  SolarDate,
+} from './lunar-calendar'
+export { LUNAR_YEARS, lunarToSolar, solarToLunar } from './lunar-calendar'
+export type {
   Gender,
   LuckAge,
   LuckDate,

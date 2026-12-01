@@ -8,6 +8,7 @@ describe('진입점', () => {
       'EARTHLY_BRANCHES',
       'HEAVENLY_STEMS',
       'KOREA_TIME_YEARS',
+      'LUNAR_YEARS',
       'SOLAR_TERM_NAMES',
       'SOLAR_TERM_SUPPORTED_YEARS',
       'SOLAR_TERM_YEARS',
@@ -19,6 +20,8 @@ describe('진입점', () => {
       'getSolarTermPeriod',
       'getSolarTerms',
       'getYearPillar',
+      'lunarToSolar',
+      'solarToLunar',
       'toKoreaStandardTime',
     ])
   })
