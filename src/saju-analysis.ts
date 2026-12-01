@@ -2,7 +2,7 @@
 
 import {
   ELEMENTS,
-  type Element,
+  type FiveElement,
   getBranchElement,
   getHiddenStems,
   getMainStem,
@@ -19,7 +19,7 @@ import type { FourPillars } from './saju'
 
 export interface StemAnalysis {
   stem: HeavenlyStem
-  element: Element
+  element: FiveElement
   polarity: Polarity
   // 일간 기준 십성. 일주의 천간(일간 자신)은 null이다.
   tenGod: TenGod | null
@@ -28,13 +28,13 @@ export interface StemAnalysis {
 export interface HiddenStemAnalysis {
   stem: HeavenlyStem
   role: HiddenStemRole
-  element: Element
+  element: FiveElement
   tenGod: TenGod
 }
 
 export interface BranchAnalysis {
   branch: EarthlyBranch
-  element: Element
+  element: FiveElement
   // 지지의 정기(본기) 천간으로 읽은 십성
   tenGod: TenGod
   hiddenStems: HiddenStemAnalysis[]
@@ -56,9 +56,9 @@ export interface SajuAnalysis {
     hour: PillarAnalysis | null
   }
   // 천간과 지지 글자(시각을 모르면 6글자, 알면 8글자)의 오행 개수. 지장간은 세지 않는다.
-  elementCounts: Record<Element, number>
+  elementCounts: Record<FiveElement, number>
   // 위에 지지의 지장간(여기, 중기, 정기 모두)의 오행도 더한 개수
-  elementCountsWithHidden: Record<Element, number>
+  elementCountsWithHidden: Record<FiveElement, number>
   // 일간을 뺀 천간과 지지(정기 기준)의 십성 개수
   tenGodCounts: Record<TenGod, number>
   // 지지의 지장간(여기, 중기, 정기 모두)을 십성으로 읽어 더한 개수

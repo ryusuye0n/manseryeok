@@ -2,7 +2,7 @@
 
 import type { EarthlyBranch, HeavenlyStem } from './ganzhi'
 
-export type Element = '목' | '화' | '토' | '금' | '수'
+export type FiveElement = '목' | '화' | '토' | '금' | '수'
 
 export type Polarity = '양' | '음'
 
@@ -32,9 +32,9 @@ export const TEN_GODS: readonly TenGod[] = Object.freeze([
 ])
 
 // 오행의 상생 순서: 목 -> 화 -> 토 -> 금 -> 수 -> 목. 목은 토를, 토는 수를, 수는 화를, 화는 금을, 금은 목을 극한다.
-export const ELEMENTS: readonly Element[] = Object.freeze(['목', '화', '토', '금', '수'])
+export const ELEMENTS: readonly FiveElement[] = Object.freeze(['목', '화', '토', '금', '수'])
 
-const STEM_ELEMENTS: Readonly<Record<HeavenlyStem, Element>> = Object.freeze({
+const STEM_ELEMENTS: Readonly<Record<HeavenlyStem, FiveElement>> = Object.freeze({
   갑: '목',
   을: '목',
   병: '화',
@@ -47,7 +47,7 @@ const STEM_ELEMENTS: Readonly<Record<HeavenlyStem, Element>> = Object.freeze({
   계: '수',
 })
 
-const BRANCH_ELEMENTS: Readonly<Record<EarthlyBranch, Element>> = Object.freeze({
+const BRANCH_ELEMENTS: Readonly<Record<EarthlyBranch, FiveElement>> = Object.freeze({
   자: '수',
   축: '토',
   인: '목',
@@ -65,11 +65,11 @@ const BRANCH_ELEMENTS: Readonly<Record<EarthlyBranch, Element>> = Object.freeze(
 // 천간의 음양. 갑 병 무 경 임이 양이고 을 정 기 신 계가 음이다.
 const YANG_STEMS: ReadonlySet<HeavenlyStem> = new Set<HeavenlyStem>(['갑', '병', '무', '경', '임'])
 
-export function getStemElement(stem: HeavenlyStem): Element {
+export function getStemElement(stem: HeavenlyStem): FiveElement {
   return STEM_ELEMENTS[stem]
 }
 
-export function getBranchElement(branch: EarthlyBranch): Element {
+export function getBranchElement(branch: EarthlyBranch): FiveElement {
   return BRANCH_ELEMENTS[branch]
 }
 

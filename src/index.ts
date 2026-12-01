@@ -2,7 +2,7 @@ export type { CivilDateTime } from './civil-date-time'
 export type { DayPillarOptions } from './day-pillar'
 export { DAY_PILLAR_YEARS, getDayPillar } from './day-pillar'
 export type {
-  Element,
+  FiveElement,
   HiddenStem,
   HiddenStemRole,
   Polarity,

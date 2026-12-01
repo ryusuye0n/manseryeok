@@ -4,7 +4,7 @@ import {
   EARTHLY_BRANCHES,
   type EarthlyBranch,
   ELEMENTS,
-  type Element,
+  type FiveElement,
   type FourPillars,
   getBranchElement,
   getHiddenStems,
@@ -236,14 +236,14 @@ const SAMPLES: readonly (readonly [string, string, string, string])[] = [
 describe('오행과 음양', () => {
   it('천간 10개의 오행이 독립 표와 같다', () => {
     for (const entry of STEM_ELEMENTS.split(' ')) {
-      const [stem, element] = entry.split(':') as [HeavenlyStem, Element]
+      const [stem, element] = entry.split(':') as [HeavenlyStem, FiveElement]
       expect(getStemElement(stem)).toBe(element)
     }
   })
 
   it('지지 12개의 오행이 독립 표와 같다', () => {
     for (const entry of BRANCH_ELEMENTS.split(' ')) {
-      const [branch, element] = entry.split(':') as [EarthlyBranch, Element]
+      const [branch, element] = entry.split(':') as [EarthlyBranch, FiveElement]
       expect(getBranchElement(branch)).toBe(element)
     }
   })
