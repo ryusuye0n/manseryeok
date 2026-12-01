@@ -8,6 +8,7 @@ import {
   getSaju,
   getSolarTerms,
   getYearPillar,
+  type LunarBirthInput,
   type Pillar,
   SOLAR_TERM_NAMES,
   toKoreaStandardTime,
@@ -531,5 +532,81 @@ describe('getSaju: 시간대 변환과의 관계', () => {
       const wall: CivilDateTime = { year: y, month: m, day: d, hour: h, minute: 0 }
       expect(getSaju({ ...wall }).standardTime).toEqual(toKoreaStandardTime(wall).time)
     }
+  })
+})
+
+describe('getSaju 음력 입력', () => {
+  const lunar = (
+    year: number,
+    month: number,
+    day: number,
+    leap?: boolean,
+    hour?: number,
+    minute?: number,
+  ): LunarBirthInput => ({
+    calendar: 'lunar',
+    year,
+    month,
+    day,
+    ...(leap === undefined ? {} : { leap }),
+    ...(hour === undefined ? {} : { hour, minute: minute ?? 0 }),
+  })
+
+  it('음력으로 넣어도 바꾼 양력 날짜와 같은 8자가 나온다', () => {
+    const cases: [LunarBirthInput, BirthInput][] = [
+      [lunar(2024, 1, 1, false, 9, 30), birth(2024, 2, 10, 9, 30)],
+      [lunar(2024, 1, 1), birth(2024, 2, 10)],
+      [lunar(2023, 2, 1, true, 23, 40), birth(2023, 3, 22, 23, 40)],
+      [lunar(2020, 12, 30, false, 0, 10), birth(2021, 2, 11, 0, 10)],
+      [lunar(1990, 6, 15, false, 14, 5), birth(1990, 8, 5, 14, 5)],
+    ]
+    for (const [input, solar] of cases) {
+      const a = getSaju(input)
+      const b = getSaju(solar)
+      expect(a.pillars).toEqual(b.pillars)
+      expect(a.standardTime).toEqual(b.standardTime)
+      expect(a.solarDate).toEqual({ year: solar.year, month: solar.month, day: solar.day })
+    }
+  })
+
+  it('시각을 생략하면 시주 없이 구한다', () => {
+    const saju = getSaju(lunar(2024, 1, 1))
+    expect(saju.pillars.hour).toBeNull()
+    expect(saju.standardTime).toBeNull()
+  })
+
+  it('양력 입력에는 solarDate가 없고 calendar solar도 같다', () => {
+    expect(getSaju(birth(2024, 2, 10)).solarDate).toBeUndefined()
+    expect(getSaju({ calendar: 'solar', year: 2024, month: 2, day: 10 })).toEqual(
+      getSaju(birth(2024, 2, 10)),
+    )
+  })
+
+  it('윤달 여부를 구분한다', () => {
+    const normal = getSaju(lunar(2023, 2, 1, false))
+    const leap = getSaju(lunar(2023, 2, 1, true))
+    expect(normal.solarDate).toEqual({ year: 2023, month: 2, day: 20 })
+    expect(leap.solarDate).toEqual({ year: 2023, month: 3, day: 22 })
+  })
+
+  it('음력 변환이 불확실하면 경고한다', () => {
+    const saju = getSaju(lunar(2052, 5, 10))
+    expect(saju.warnings).toContainEqual({ type: 'lunar-conversion-uncertain' })
+    expect(getSaju(lunar(2024, 1, 1)).warnings).not.toContainEqual({
+      type: 'lunar-conversion-uncertain',
+    })
+  })
+
+  it('잘못된 음력과 지원 범위 밖은 RangeError다', () => {
+    expect(() => getSaju(lunar(2024, 1, 1, true))).toThrow(RangeError)
+    expect(() => getSaju(lunar(2024, 13, 1))).toThrow(RangeError)
+    expect(() => getSaju(lunar(2024, 1, 31))).toThrow(RangeError)
+    expect(() => getSaju(lunar(1900, 1, 1))).toThrow(RangeError)
+    expect(() => getSaju({ calendar: 'lunar', year: 2024, month: 1, day: 1, hour: 9 })).toThrow(
+      RangeError,
+    )
+    expect(() => getSaju({ calendar: 'x', year: 2024, month: 1, day: 1 } as never)).toThrow(
+      RangeError,
+    )
   })
 })
