@@ -1,12 +1,14 @@
 // 한국천문연구원 24절기 API에서 표를 받아 src/data/solar-terms.generated.ts를 만든다.
 //
 //   npm run fetch:solar-terms
-//   node --env-file=.env scripts/fetch-solar-terms.ts --from 1920 --to 2028 --out 경로
+//   npm run fetch:solar-terms -- --from 1920 --to 2035 --out src/data/solar-terms.generated.ts
 //
+// 인자 없이 실행하면 지금 저장소에 있는 표와 같은 범위로 다시 만든다. 범위를 바꿀 때만 --from, --to, --out을 쓴다.
 // 인증키는 .env의 KASI_SERVICE_KEY에서만 읽고, 화면에 출력하지 않으며 저장소에도 올리지 않는다.
 // 검증을 통과하지 못한 연도가 하나라도 있으면 파일을 쓰지 않는다.
 
 import { writeFileSync } from 'node:fs'
+import { SOLAR_TERM_DATA } from '../src/data/solar-terms.generated.ts'
 import { type ApiItem, formatDataFile, toYearRow } from './solar-term-data.ts'
 
 const ENDPOINT =
@@ -27,8 +29,12 @@ const mask = (text: string): string =>
 
 const DEFAULT_OUT = 'src/data/solar-terms.generated.ts'
 
+// 기본 범위는 지금 표의 처음과 끝 연도다. 표를 늘린 뒤에도 인자 없이 실행하면 표가 줄지 않는다.
+const tableYears = Object.keys(SOLAR_TERM_DATA).map(Number)
+const TABLE = { first: Math.min(...tableYears), last: Math.max(...tableYears) }
+
 function parseArgs(args: readonly string[]): { from: number; to: number; out: string } {
-  const options = { from: 1920, to: 2028, out: DEFAULT_OUT }
+  const options = { from: TABLE.first, to: TABLE.last, out: DEFAULT_OUT }
   let outGiven = false
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]
@@ -48,9 +54,9 @@ function parseArgs(args: readonly string[]): { from: number; to: number; out: st
   ) {
     throw new Error('--from과 --to는 from <= to인 정수여야 한다')
   }
-  if (!outGiven && (options.from !== 1920 || options.to !== 2028)) {
+  if (!outGiven && (options.from !== TABLE.first || options.to !== TABLE.last)) {
     throw new Error(
-      '1920~2028년이 아닌 범위는 --out을 꼭 지정한다. 기본 파일은 전체 범위 표라서 일부만 쓰면 나머지가 사라진다',
+      `지금 표(${TABLE.first}~${TABLE.last}년)와 다른 범위는 --out을 꼭 지정한다. 기본 파일에 일부만 쓰면 나머지가 사라진다`,
     )
   }
   return options
