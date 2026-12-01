@@ -137,11 +137,11 @@ describe('월운', () => {
     ).toBe('병인 정묘 무진 기사 경오 신미 임신 계유 갑술 을해 병자 정축')
   })
 
-  it('한 해에 12개이고 월 번호가 1~12다', () => {
+  it('한 해에 12개이고 순서(order)가 1~12다', () => {
     for (const year of [1900, 1999, 2024, 2100, 2149]) {
       const luck = getMonthlyLuck(year)
       expect(luck).toHaveLength(12)
-      expect(luck.map((month) => month.month)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+      expect(luck.map((month) => month.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     }
   })
 
@@ -192,11 +192,11 @@ describe('월운', () => {
   it('월주 계산과 같은 기준이다: 시작 순간은 이 월운, 1분 전은 이전 달 (모든 달)', () => {
     for (let year = LUCK_YEARS.first; year <= LUCK_YEARS.last; year++) {
       for (const month of getMonthlyLuck(year)) {
-        expect(getMonthPillar(month.start), `${year}-${month.month}`).toEqual(month.pillar)
-        expect(getMonthPillar(oneMinuteBefore(month.start)).index, `${year}-${month.month}`).toBe(
+        expect(getMonthPillar(month.start), `${year}-${month.order}`).toEqual(month.pillar)
+        expect(getMonthPillar(oneMinuteBefore(month.start)).index, `${year}-${month.order}`).toBe(
           (month.pillar.index + 59) % 60,
         )
-        expect(getMonthPillar(oneMinuteBefore(month.end)), `${year}-${month.month}`).toEqual(
+        expect(getMonthPillar(oneMinuteBefore(month.end)), `${year}-${month.order}`).toEqual(
           month.pillar,
         )
       }

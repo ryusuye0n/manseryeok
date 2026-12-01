@@ -11,8 +11,8 @@ import { SOLAR_TERM_NAMES, type SolarTermName } from './solar-term-names'
 import { getSolarTerms, type SolarTerm } from './solar-terms'
 
 export interface MonthlyLuck {
-  // 인월을 1로 센 순서 (1~12). 12는 다음 해 1~2월에 걸친 축월이다.
-  month: number
+  // 인월을 1로 센 순서 (1~12). 달력의 달이 아니다. 1은 2월 입춘에 시작하는 인월이고, 12는 다음 해 1~2월에 걸친 축월이다.
+  order: number
   pillar: Pillar
   // 이 달을 시작하는 절기(입춘, 경칩 ...)
   term: SolarTermName
@@ -38,7 +38,7 @@ export function getMonthlyLuck(year: number): MonthlyLuck[] {
     const next = ends[index]
     if (next === undefined) throw new Error('다음 절기를 찾을 수 없다')
     return {
-      month: index + 1,
+      order: index + 1,
       pillar: getMonthPillar(toCivilDateTime(term)),
       term: term.name,
       start: toCivilDateTime(term),
