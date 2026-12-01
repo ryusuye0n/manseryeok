@@ -10,8 +10,10 @@ import {
   getSaju,
   getSolarTerms,
   getTenGod,
+  LUNAR_YEARS,
   lunarToSolar,
   type Pillar,
+  SOLAR_TERM_SUPPORTED_YEARS,
   solarToLunar,
   toKoreaStandardTime,
 } from '../src/index'
@@ -172,5 +174,10 @@ describe('README의 나머지 예제', () => {
     )) {
       expect(exported.has(match[1] ?? ''), match[1]).toBe(true)
     }
+  })
+
+  it('입력 파라미터 표의 연도 범위가 코드와 같다', () => {
+    const { first, last } = SOLAR_TERM_SUPPORTED_YEARS
+    expect(readme).toContain(`양력 ${first}–${last}, 음력 ${LUNAR_YEARS.first}–${LUNAR_YEARS.last}`)
   })
 })
