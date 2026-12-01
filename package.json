@@ -1,6 +1,6 @@
 {
   "name": "saju-kr",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "사주 8자와 대운, 세운, 월운을 계산하는 TypeScript 만세력 라이브러리",
   "keywords": [
     "saju",
