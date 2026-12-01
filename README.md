@@ -1,7 +1,7 @@
 # saju-kr (만세력)
 
 [![npm](https://img.shields.io/npm/v/saju-kr)](https://www.npmjs.com/package/saju-kr)
-[![license](https://img.shields.io/npm/l/saju-kr)](./LICENSE)
+[![license](https://img.shields.io/github/license/ryusuye0n/manseryeok)](./LICENSE)
 
 **사주 8자와 대운, 세운, 월운을 계산하는 TypeScript 만세력 라이브러리** 🔮
 
