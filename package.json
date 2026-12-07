@@ -49,11 +49,13 @@
     "check:lunar": "node --env-file-if-exists=.env scripts/check-lunar-kasi.ts",
     "check:lunar-hko": "node scripts/check-lunar-hko.ts",
     "check:solar-term-range": "node --env-file-if-exists=.env scripts/check-solar-term-range.ts",
+    "check:lunar-cross": "node scripts/check-lunar-cross.ts",
     "fetch:solar-terms": "node --env-file-if-exists=.env scripts/fetch-solar-terms.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@types/node": "^26.6.10",
+    "astronomy-engine": "^2.1.19",
     "tsdown": "^0.23.7",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
