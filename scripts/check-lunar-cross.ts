@@ -5,12 +5,12 @@
 //   npm run check:lunar-cross -- --from 2051 --to 2148
 //
 // 독립 구현은 astronomy-engine(devDependency)의 새달과 태양 황경으로 음력 규칙(동지가 든 달 = 11월,
-// 중기가 없는 달 = 윤달)을 따로 만든 것이다. 새달은 우리와 다른 달 이론(ELP/MPP02 계열)을 쓴다.
+// 중기가 없는 달 = 윤달)을 따로 만든 것이다. 새달과 태양 황경은 이 저장소의 계산과 별개로 구현된 것이다.
 // 기준 자료가 아니라 구현 오류를 잡는 확인이다. 두 쪽이 같은 규칙 해석을 쓰므로 규칙 자체가 맞다는 증명은 아니다.
 // 확인하는 것:
 //   1. 새달 시각 차이와 중기 시각 차이
 //   2. 한국 표준시(UTC+9) 날짜의 일 단위 비교. 우리가 uncertain으로 표시하지 않은 날의 불일치는 실패다.
-// 종료 코드: 0 = uncertain 밖의 불일치 없음, 1 = 있음, 2 = 인자 오류.
+// 종료 코드: 0 = uncertain 밖의 불일치 없음, 1 = 있음, 2 = 인자나 계산 오류.
 
 import { registerHooks } from 'node:module'
 import * as Astronomy from 'astronomy-engine'
@@ -203,7 +203,14 @@ function main(): number {
   }
   const { from, to } = range
 
-  const { months, moons } = buildMonths(from, to)
+  let built: ReturnType<typeof buildMonths>
+  try {
+    built = buildMonths(from, to)
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    return 2
+  }
+  const { months, moons } = built
   const times = compareEventTimes(moons, from, to)
   console.log(
     `새달 ${times.moonCount}개: 우리 계산과 독립 계산의 시각 차이 최대 ${times.moonMax.toFixed(1)}초`,
