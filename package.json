@@ -47,6 +47,7 @@
     "check:pr": "node scripts/check-pr.ts",
     "check:package": "node scripts/check-package.ts",
     "check:lunar": "node --env-file-if-exists=.env scripts/check-lunar-kasi.ts",
+    "check:lunar-hko": "node scripts/check-lunar-hko.ts",
     "check:solar-term-range": "node --env-file-if-exists=.env scripts/check-solar-term-range.ts",
     "fetch:solar-terms": "node --env-file-if-exists=.env scripts/fetch-solar-terms.ts"
   },
