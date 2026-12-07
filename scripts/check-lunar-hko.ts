@@ -10,7 +10,7 @@
 //   2. 일 단위 불일치가 모두 월 시작일 차이(UTC+8과 UTC+9의 차이)로 설명되는가
 // 월 시작일이 같은데 월 이름이나 윤달만 다른 날은 따로 모아 보여 준다.
 // 새달 시각은 src에서 직접 읽고, 변환 결과는 빌드한 dist에서 읽는다.
-// 종료 코드: 0 = 모두 설명됨, 1 = 설명되지 않는 불일치 있음, 2 = 내려받기 오류.
+// 종료 코드: 0 = 모두 설명됨, 1 = 설명되지 않는 불일치 있음, 2 = 인자나 내려받기 오류.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
@@ -44,7 +44,6 @@ const CACHE_DIR = join(tmpdir(), 'hko-lunar')
 
 interface HkoDay {
   dayIndex: number
-  label: string
   month: number
   day: number
   leap: boolean
@@ -116,7 +115,6 @@ function parseTable(text: string, state: { month: number; leap: boolean }): HkoD
     }
     days.push({
       dayIndex,
-      label: match[4] ?? '',
       month: state.month,
       day,
       leap: state.leap,
@@ -131,7 +129,14 @@ const dateText = (dayIndex: number): string =>
   new Date(dayIndex * MS_PER_DAY).toISOString().slice(0, 10)
 
 async function main(): Promise<number> {
-  const { from, to } = parseArgs(process.argv.slice(2))
+  let range: { from: number; to: number }
+  try {
+    range = parseArgs(process.argv.slice(2))
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    return 2
+  }
+  const { from, to } = range
   const hko: HkoDay[] = []
   const state = { month: 0, leap: false }
   try {
